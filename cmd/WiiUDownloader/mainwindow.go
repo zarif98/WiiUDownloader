@@ -601,6 +601,11 @@ func (mw *MainWindow) BuildUI() {
 		deleteEncryptedContents := mw.getDeleteEncryptedContents()
 
 		go func() {
+			if config.PreventSleepDuringDownload {
+				platformInhibitSleep()
+				defer platformUninhibitSleep()
+			}
+
 			glib.IdleAdd(func() {
 				mw.setDownloadControlsSensitive(false)
 			})

@@ -22,8 +22,9 @@ type Config struct {
 	SuggestRelatedContent   bool   `koanf:"suggestRelatedContent"`
 	SelectedRegion          uint8  `koanf:"selectedRegion"`
 	DidInitialSetup         bool   `koanf:"didInitialSetup"`
-	LastSelectedPath        string `koanf:"lastSelectedPath"`
-	RememberLastPath        bool   `koanf:"rememberLastPath"`
+	PreventSleepDuringDownload bool   `koanf:"preventSleepDuringDownload"`
+	LastSelectedPath           string `koanf:"lastSelectedPath"`
+	RememberLastPath           bool   `koanf:"rememberLastPath"`
 	saveConfigCallback      func()
 	saveMutex               *sync.Mutex
 }
@@ -52,8 +53,9 @@ func getDefaultConfig() *Config {
 		SuggestRelatedContent:   true,
 		SelectedRegion:          wiiudownloader.MCP_REGION_EUROPE | wiiudownloader.MCP_REGION_USA | wiiudownloader.MCP_REGION_JAPAN,
 		DidInitialSetup:         false,
-		LastSelectedPath:        "",
-		RememberLastPath:        false,
+		PreventSleepDuringDownload: true,
+		LastSelectedPath:           "",
+		RememberLastPath:           false,
 		saveConfigCallback:      nil,
 		saveMutex:               &sync.Mutex{},
 	}
@@ -146,6 +148,9 @@ func (c *Config) SetValuesFromConfig(newK *koanf.Koanf) error {
 	}
 	if !newK.Exists("suggestRelatedContent") {
 		c.SuggestRelatedContent = true
+	}
+	if !newK.Exists("preventSleepDuringDownload") {
+		c.PreventSleepDuringDownload = true
 	}
 	return nil
 }

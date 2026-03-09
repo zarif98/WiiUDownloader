@@ -115,7 +115,16 @@ func NewConfigWindow(config *Config) (*ConfigWindow, error) {
 	SetupCheckButtonAccessibility(suggestRelatedContentCheck, "When checked, adding a game, update, or DLC to the queue will offer related content that matches the same title ID")
 	grid.AttachNextTo(suggestRelatedContentCheck, continueOnErrorCheck, gtk.POS_BOTTOM, 1, 1)
 
-	var lastWidget gtk.IWidget = suggestRelatedContentCheck
+	preventSleepCheck, err := gtk.CheckButtonNewWithLabel("Prevent system sleep during downloads (macOS)")
+	if err != nil {
+		return nil, err
+	}
+	preventSleepCheck.SetActive(config.PreventSleepDuringDownload)
+	preventSleepCheck.SetMarginTop(SETTINGS_FIELD_MARGIN_TOP)
+	SetupCheckButtonAccessibility(preventSleepCheck, "When checked, prevents macOS from sleeping or shutting down while a download is in progress")
+	grid.AttachNextTo(preventSleepCheck, suggestRelatedContentCheck, gtk.POS_BOTTOM, 1, 1)
+
+	var lastWidget gtk.IWidget = preventSleepCheck
 
 	saveButton, err := gtk.ButtonNewWithLabel("Save and Apply")
 	if err != nil {
@@ -139,6 +148,7 @@ func NewConfigWindow(config *Config) (*ConfigWindow, error) {
 	rememberPathCheck.Connect("toggled", func() { dirty = true })
 	continueOnErrorCheck.Connect("toggled", func() { dirty = true })
 	suggestRelatedContentCheck.Connect("toggled", func() { dirty = true })
+	preventSleepCheck.Connect("toggled", func() { dirty = true })
 	downloadPathEntry.Connect("changed", func() { dirty = true })
 
 	saveButton.Connect("clicked", func() {
@@ -159,6 +169,7 @@ func NewConfigWindow(config *Config) (*ConfigWindow, error) {
 		config.RememberLastPath = rememberPathCheck.GetActive()
 		config.ContinueOnError = continueOnErrorCheck.GetActive()
 		config.SuggestRelatedContent = suggestRelatedContentCheck.GetActive()
+		config.PreventSleepDuringDownload = preventSleepCheck.GetActive()
 
 		setButtonsSensitive(false, saveButton, closeButton)
 
